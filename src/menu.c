@@ -1,24 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "src/hash.c"
-#include "src/tp1.c"
-
-#define SALIR "s"
-#define AYUDA "h"
-#define CARGAR_HOSPITAL "c"
-#define ESTADO_HOSPITALES "e"
-#define ACTIVAR_HOSPITAL "a"
-#define MOSTRAR_LISTADO_NOMBRES_POKEMONES "m"
-#define MOSTRAR_LISTADO_POKEMONES "l"
-#define DESTRUIR_HOSPITAL_ACTIVO "d"
-
-typedef struct menu {
-    hash_t *opciones; 
-    char *seleccion; 
-} menu_t; 
-
+#include "menu.h"
 
 void cartel_bienvenido_imprimir()
 {

@@ -1,13 +1,7 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "src/hash.c"
-#include "src/tp1.c"
-#include "src/menu.c"
+#include "interaccion.h"
 
 
-void interaccion(menu_t *menu, bool **salir)
+void interaccion(menu_t *menu)
 {
     if (menu->seleccion == SALIR) {
 

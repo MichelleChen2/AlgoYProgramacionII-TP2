@@ -2,11 +2,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "src/hash.c"
-#include "src/tp1.c"
-#include "src/menu.c"
-#include "src/hospitales.c"
-#include "src/interaccion.c"
+#include "src/hash.h"
+#include "src/tp1.h"
+#include "src/menu.h"
+#include "src/hospitales.h"
+#include "src/interaccion.h"
 
 #define MAX_LONGITUD 20
 
@@ -23,7 +23,7 @@ int main()
     hospitales_t *hospital = hospitales_crear(); 
 
     input_usuario(menu_principal); 
-    interaccion(menu_principal, &salir); 
+    interaccion(menu_principal); 
 
     menu_destruir(menu_principal);
     hospitales_destruir(hospital);  
