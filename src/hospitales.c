@@ -260,11 +260,16 @@ void hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital)
     hospital->cantidad--;  
 }
 
+void destructor_hospital (void * hospital) 
+{
+    hospital_t *h = (hospital_t *) hospital; 
+    hospital_destruir(h); 
+}
 
 void hospitales_destruir(hospitales_t *hospital)
 {
     hash_destruir_todo(hospital->archivos_hospitales, free); 
-    hash_destruir_todo(hospital->hospitales, (void *) hospital_destruir); 
+    hash_destruir_todo(hospital->hospitales, destructor_hospital); 
     lista_destruir_todo(hospital->activos, free); 
     lista_destruir(hospital->nombres_archivos); 
     free(hospital); 
