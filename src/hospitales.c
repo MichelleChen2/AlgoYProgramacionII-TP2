@@ -197,6 +197,10 @@ void nombres_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)
     }
 
     int *n_pokemon = malloc(1*sizeof(int));
+
+    if (!n_pokemon)
+        return; 
+
     *n_pokemon = 0;  
     hospital_t *hospital_a_mostrar = hash_obtener(hospital->hospitales, numero_hospital); 
     cartel_nombres_pokemones(); 

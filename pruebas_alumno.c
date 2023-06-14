@@ -15,6 +15,8 @@ int main()
 {
 	pa2m_nuevo_grupo(
 		"\n======================== PRUEBAS TP2 ========================");
+    
+
 
 	return pa2m_mostrar_reporte();
 }

@@ -73,9 +73,9 @@ hospital_t *hospital_crear_desde_archivo(const char *nombre_archivo)
 				(cant_pkm + 1) * sizeof(pokemon_t *));
 
 		if (pkm_aux == NULL) {
-                        fclose(archivo);
+            fclose(archivo);
 			return NULL;
-                }
+        }
 
 		hospital->pokemones = pkm_aux;
 		hospital->pokemones[cant_pkm] = pkm_creado;

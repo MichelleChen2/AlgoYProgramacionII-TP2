@@ -3,6 +3,8 @@
 
 bool interaccion(menu_t *menu, hospitales_t *hospital)
 {
+    if (!menu || !hospital)
+        return false; 
 
     if (strcmp(menu->seleccion, AYUDA) == 0) {
             abreviaciones_opciones(); 
@@ -69,6 +71,9 @@ bool continuar()
 {
     char *opcion = calloc(MAX_LONGITUD, sizeof(char));
 
+    if (!opcion)
+        return false; 
+
     fgets(opcion, MAX_LONGITUD, stdin);
 
     size_t longitud = strlen(opcion);
@@ -95,6 +100,10 @@ void input_usuario(menu_t *menu_principal, menu_t *menu_hospital)
     printf("Ingrese la operación elegida: ");
     
     char *opcion = calloc(MAX_LONGITUD, sizeof(char));
+
+    if (!opcion)
+        return; 
+
     while (true) {
 
         fgets(opcion, MAX_LONGITUD, stdin);

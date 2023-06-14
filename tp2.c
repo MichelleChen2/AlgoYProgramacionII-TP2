@@ -34,6 +34,9 @@ int main()
     menu_t *menu_principal = menu_crear(simbolos_principal, nombres_opciones_principal, CANTIDAD_OPCIONES_PRINCIPAL); 
     menu_t *menu_hospital = menu_crear(simbolos_hospital, nombres_opciones_hospital, CANTIDAD_OPCIONES_HOSPITAL);
 
+    if (!menu_principal || ! menu_hospital)
+        return 0; 
+
 
     hospitales_t *hospital = hospitales_crear(); 
 
