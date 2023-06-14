@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "pa2m.h"
 
 #include "src/hash.h"
 #include "src/tp1.h"
