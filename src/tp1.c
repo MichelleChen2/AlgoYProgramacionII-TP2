@@ -68,10 +68,23 @@ hospital_t *hospital_crear_desde_archivo(const char *nombre_archivo)
 
 	while ((linea = leer_linea_archivo(archivo)) != NULL) {
 		pkm_creado = pokemon_crear_desde_string(linea);
+
+        if (pkm_creado == NULL) {
+            
+            for (size_t i = 0; i < hospital->cantidad_pokemon; i++)
+		        pokemon_destruir(hospital->pokemones[i]);
+
+            free(hospital->pokemones); 
+            free(hospital); 
+            free(linea);
+            fclose(archivo); 
+            return NULL; 
+        }
+
 		pokemon_t **pkm_aux =
 			realloc(hospital->pokemones,
 				(cant_pkm + 1) * sizeof(pokemon_t *));
-
+ 
 		if (pkm_aux == NULL) {
             fclose(archivo);
 			return NULL;

@@ -11,6 +11,7 @@
 #include "src/interaccion.h"
 
 #define MAX_LONGITUD 50
+#define CAPACIDAD_HASH 10
 #define CANTIDAD_OPCIONES_PRINCIPAL 4
 #define CANTIDAD_OPCIONES_HOSPITAL 4
 
@@ -38,7 +39,9 @@ int main()
         return 0; 
 
 
-    hospitales_t *hospital = hospitales_crear(); 
+    hospitales_t *hospital = hospitales_crear(CAPACIDAD_HASH); 
+    menu_salir_cargar(menu_principal, SALIR); 
+    menu_salir_cargar(menu_hospital, SALIR); 
 
     while (true) {
         cartel_operaciones(); 
@@ -52,7 +55,7 @@ int main()
             input_usuario(menu_principal, NULL);
         }
 
-        if (strcmp(menu_principal->seleccion, SALIR) == 0) 
+        if (strcmp(menu_principal->seleccion, menu_salir(menu_principal)) == 0) 
             break; 
     
 

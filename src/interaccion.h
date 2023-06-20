@@ -18,6 +18,16 @@
  * respectivas. */
 bool interaccion(menu_t *menu, hospitales_t *hospital);
 
+/* Pide por consola el número asociado al archivo que desea procesar.
+ * 
+ * Pide memoria para guardar el número ingresado en forma de string.
+ * 
+ * Si lo que ingresó el usuario coincide con la operación SALIR, 
+ * libera la memroria pedida y devuelve NULL. 
+ * 
+ * Sino devuelve la cadena de número ingresado. */
+char *usuario_pedir(menu_t *menu);
+
 /* Devuelve false en caso de que el usuario decide no inicializar el 
  * programa. Devuelve true en caso de que el usuario desea continuar. */
 bool continuar();

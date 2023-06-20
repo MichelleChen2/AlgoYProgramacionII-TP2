@@ -1,17 +1,21 @@
 #include "hospitales.h"
 #include "menu.h"
 
-#define CAPACIDAD_HASH 10
 
-hospitales_t *hospitales_crear()
+
+
+hospitales_t *hospitales_crear(size_t capacidad)
 {
+    if (capacidad < 3)
+        capacidad = 3; 
+
     hospitales_t *hospitales_nuevo = malloc(1*sizeof(hospitales_t));
     
     if (!hospitales_nuevo)
         return NULL; 
 
-    hospitales_nuevo->archivos_hospitales = hash_crear(CAPACIDAD_HASH); 
-    hospitales_nuevo->hospitales = hash_crear(CAPACIDAD_HASH); 
+    hospitales_nuevo->archivos_hospitales = hash_crear(capacidad); 
+    hospitales_nuevo->hospitales = hash_crear(capacidad); 
     hospitales_nuevo->activos = lista_crear(); 
     hospitales_nuevo->nombres_archivos = lista_crear(); 
     hospitales_nuevo->cantidad = 0; 
@@ -22,36 +26,29 @@ hospitales_t *hospitales_crear()
     return hospitales_nuevo; 
 }
 
-void buffer_stdin_limpiar() 
+int comparador_strings(void *numero_activos, void *numero)
 {
-    char c;
-    while ((c = (char) getchar()) != '\n' && c != EOF) {
-        continue;
-    }
+    char *n_activos = (char *)numero_activos;
+    char *n = (char *)numero; 
+    return strcmp(n_activos, n); 
 }
 
-char *archivo_pedir()
+
+bool hospitales_verificar_existencia(hospitales_t *hospital, char *nombre_archivo, char *numero_archivo)
 {
-    printf("Ingrese el número de archivo: ");
-    char *archivo = calloc(MAX_LONGITUD, sizeof(char)); 
+    if (!hospital || (!nombre_archivo && !numero_archivo))
+        return false; 
 
-    if (!archivo)
-        return NULL; 
-
-    fgets(archivo, MAX_LONGITUD, stdin);
-
-    size_t longitud = strlen(archivo);
-    if (longitud > 0 && archivo[longitud - 1] == '\n') {
-            archivo[longitud - 1] = '\0'; 
-    }
-
-    if (strcmp(archivo, SALIR) == 0) {
-        free(archivo);
-        return NULL; 
-    }
-
-    return archivo; 
+    if (nombre_archivo && lista_buscar_elemento(hospital->nombres_archivos, comparador_strings, nombre_archivo))
+        return true; 
+    if (numero_archivo && hash_contiene(hospital->archivos_hospitales, numero_archivo))
+        return true; 
+    return false; 
 }
+
+/* Función auxliar usado por 
+ * "hospitales_t *hospitales_cargar_hospital(hospitales_t *hospital, char *nombre_archivo)"
+ * para pasar el número de archivo del tipo de dato size_t a char *. */
 
 char *numero_a_string(size_t numero)
 {
@@ -65,76 +62,78 @@ char *numero_a_string(size_t numero)
 }
 
 
-int comparador_strings(void *numero_activos, void *numero)
+hospitales_t *hospitales_cargar_hospital(hospitales_t *hospital, char *nombre_archivo)
 {
-    char *n_activos = (char *)numero_activos;
-    char *n = (char *)numero; 
-    return strcmp(n_activos, n); 
-}
 
-hospitales_t *hospitales_cargar_hospital(hospitales_t *hospital)
-{
-    printf("Ingrese el nombre del archivo: ");
+    hospital_t *hospital_a_cargar = hospital_crear_desde_archivo(nombre_archivo); 
 
-    char *nombre_archivo = calloc(MAX_LONGITUD, sizeof(char)); 
+    if (!hospital_a_cargar) {
 
-    if (!nombre_archivo)
         return NULL; 
-    
-    while (true) {
-        fgets(nombre_archivo, MAX_LONGITUD, stdin);
 
-        size_t longitud = strlen(nombre_archivo);
-        if (longitud > 0 && nombre_archivo[longitud - 1] == '\n') {
-                nombre_archivo[longitud - 1] = '\0'; 
-        }
+    } else if (hospitales_verificar_existencia(hospital, nombre_archivo, NULL)) {
+ 
+        hospital_destruir(hospital_a_cargar); 
+        return hospital;
 
-        if (strcmp(nombre_archivo, SALIR) == 0) {
-            free(nombre_archivo);
-            return NULL; 
-        }
+    } else {
 
-        hospital_t *hospital_a_cargar = hospital_crear_desde_archivo(nombre_archivo); 
+        char *string_numero_hospital = numero_a_string(hash_cantidad(hospital->archivos_hospitales)); 
 
-        if (!hospital_a_cargar) {
+        hash_insertar(hospital->archivos_hospitales, string_numero_hospital, nombre_archivo, NULL); 
+        hash_insertar(hospital->hospitales, string_numero_hospital, hospital_a_cargar, NULL); 
+        lista_insertar(hospital->nombres_archivos, nombre_archivo); 
 
-            memset(nombre_archivo, 0, MAX_LONGITUD);
-            printf("El nombre de archivo ingresado no es válido. Intente nuevamente: ");
+        free(string_numero_hospital); 
 
-        } else if (lista_buscar_elemento(hospital->nombres_archivos, comparador_strings, nombre_archivo)) {
+        hospital->cantidad++; 
+        return hospital; 
 
-            printf("El archivo ya existe\n"); 
-            free(nombre_archivo); 
-            hospital_destruir(hospital_a_cargar); 
-            return hospital;
-
-        } else {
-
-            char *string_numero_hospital = numero_a_string(hash_cantidad(hospital->archivos_hospitales)); 
-
-            hash_insertar(hospital->archivos_hospitales, string_numero_hospital, nombre_archivo, NULL); 
-            hash_insertar(hospital->hospitales, string_numero_hospital, hospital_a_cargar, NULL); 
-            lista_insertar(hospital->nombres_archivos, nombre_archivo); 
-
-            free(string_numero_hospital); 
-
-            hospital->cantidad++; 
-            return hospital; 
-
-        }
     }
+
 }
 
-
-
-bool hospitales_activar(hospitales_t *hospital, char *numero)
+bool hospitales_activo(hospitales_t *hospital, char *numero_archivo)
 {
-       
-    if (!hash_contiene(hospital->archivos_hospitales, numero) && lista_buscar_elemento(hospital->activos, comparador_strings, numero))
+    if (!hospital || !numero_archivo)
         return false; 
 
-    lista_insertar(hospital->activos, numero); 
+    if (lista_buscar_elemento(hospital->activos, comparador_strings, numero_archivo))
+        return true; 
+    return false; 
+}
+
+
+
+bool hospitales_activar(hospitales_t *hospital, char *numero_archivo)
+{
+       
+    if (!hospital || !numero_archivo || !hospitales_verificar_existencia(hospital, NULL, numero_archivo))
+        return false; 
+
+    lista_insertar(hospital->activos, numero_archivo); 
     return true; 
+}
+
+
+hospital_t *hospitales_hospital_buscar(hospitales_t *hospital, char *numero_archivo)
+{
+    if (!hospital || !numero_archivo)
+        return NULL; 
+    
+    hospital_t *hospital_buscado = hash_obtener(hospital->archivos_hospitales, numero_archivo); 
+    
+    if (!hospital_buscado)
+        return NULL; 
+
+    return hospital_buscado; 
+}
+
+size_t hospitales_cantidad_hospitales(hospitales_t *hospital)
+{
+    if (!hospital)
+        return 0; 
+    return hospital->cantidad; 
 }
 
 
@@ -156,6 +155,10 @@ bool hospitales_todos_imprimir(const char *numero, void *nombre_archivo, void *a
     return true; 
 }
 
+
+/* Cartel de encabezado usado por la función "lista_hospitales_estados_imprimir" 
+ * para la impresión de los hospitales */
+
 void hospitales_cartel()
 {
     puts("==============================================");
@@ -163,11 +166,15 @@ void hospitales_cartel()
     puts("==============================================");
 }
 
-void lista_hospitales_estado_activo_imprimir(hospitales_t *hospital) 
+void lista_hospitales_estados_imprimir(hospitales_t *hospital) 
 {
     hospitales_cartel(); 
     hash_con_cada_clave(hospital->archivos_hospitales, hospitales_todos_imprimir, hospital->activos);
 }
+
+/* Cartel de encabezado utilizado por la función 
+ * "bool nombres_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital) "
+ * para los nombres de los pokemones. */
 
 void cartel_nombres_pokemones()
 {
@@ -176,6 +183,9 @@ void cartel_nombres_pokemones()
     puts("              ======================");
 }
 
+/* Función auxliar usado por "hospital_a_cada_pokemon" en la función
+ * "bool nombres_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)"
+ * para mostrar cada uno de los nombres de los pokemones de un hospital. */
 
 bool pokemon_nombre_mostrar(pokemon_t *p, void *aux)
 {
@@ -188,25 +198,28 @@ bool pokemon_nombre_mostrar(pokemon_t *p, void *aux)
 }
 
 
-void nombres_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)
+bool nombres_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)
 {
 
-    if (!lista_buscar_elemento(hospital->activos, comparador_strings, numero_hospital)) {
-        puts("El archivo hospital elegido no está activo.");
-        return; 
-    }
+    if (!hospitales_activo(hospital, numero_hospital)) 
+        return false; 
 
     int *n_pokemon = malloc(1*sizeof(int));
 
     if (!n_pokemon)
-        return; 
+        return false; 
 
     *n_pokemon = 0;  
     hospital_t *hospital_a_mostrar = hash_obtener(hospital->hospitales, numero_hospital); 
     cartel_nombres_pokemones(); 
     hospital_a_cada_pokemon(hospital_a_mostrar, pokemon_nombre_mostrar, n_pokemon);
     free(n_pokemon); 
+    return true; 
 }
+
+/* Función auxliar usado por "hospital_a_cada_pokemon" en la función
+ * "bool datos_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)"
+ * para mostrar el dato completo de cada uno de los pokemones del hospital. */
 
 bool dato_pokemon_mostrar(pokemon_t *p, void *aux)
 {
@@ -215,22 +228,28 @@ bool dato_pokemon_mostrar(pokemon_t *p, void *aux)
     return true; 
 }
 
+/* Encabezado usado por la función "bool datos_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)"
+ * para mostrar la lista de datos de los pokemones. */
+
 void encabezado_dato_pokemon()
 {
     puts("            ID   |   NOMBRE POKEMON  |   SALUD   |    NOMBRE ENTRENADOR");
 }
 
-void datos_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)
+bool datos_pokemones_mostrar(hospitales_t *hospital, char *numero_hospital)
 {
-    if (!lista_buscar_elemento(hospital->activos, comparador_strings, numero_hospital)) {
-        puts("El archivo hospital elegido no está activo.");
-        return; 
-    }
+    if (!lista_buscar_elemento(hospital->activos, comparador_strings, numero_hospital)) 
+        return false; 
 
     hospital_t *hospital_a_mostrar = hash_obtener(hospital->hospitales, numero_hospital); 
     encabezado_dato_pokemon(); 
     hospital_a_cada_pokemon(hospital_a_mostrar, dato_pokemon_mostrar, NULL);
+    return true; 
 }
+
+/* Función auxliar usado por "lista_con_cada_elemento" en la función
+ * "bool hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital)"
+ * para buscar la posición del elemento en la lista. */
 
 bool obtener_posicion(void *elemento, void *quitar) 
 {
@@ -242,18 +261,16 @@ bool obtener_posicion(void *elemento, void *quitar)
     return true; 
 }
 
-
-void hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital)
+bool hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital)
 {
-    if (!lista_buscar_elemento(hospital->activos, comparador_strings, numero_hospital)) {
-        puts("El archivo hospital elegido no está activo.");
-        return; 
-    }
+    if (!hospitales_activo(hospital, numero_hospital)) 
+        return false; 
 
     char *nombre_archivo = hash_quitar(hospital->archivos_hospitales, numero_hospital); 
 
     size_t posicion = lista_con_cada_elemento(hospital->activos, obtener_posicion, numero_hospital); 
-    lista_elemento_en_posicion(hospital->activos, posicion - 1); 
+    char *quitado_activo = lista_quitar_de_posicion(hospital->activos, posicion - 1); 
+    free(quitado_activo); 
 
     hospital_t *hospital_elegido = hash_quitar(hospital->hospitales, numero_hospital); 
     hospital_destruir(hospital_elegido); 
@@ -262,7 +279,12 @@ void hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital)
     lista_quitar_de_posicion(hospital->nombres_archivos, posicion_nombre_archivo - 1); 
     free(nombre_archivo); 
     hospital->cantidad--;  
+    return true; 
 }
+
+/* Función auxliar usado por "hash_destruir_todo" en la función
+ * "void hospitales_destruir(hospitales_t *hospital)"
+ * para destruir cada uno de los hospitales. */
 
 void destructor_hospital (void * hospital) 
 {

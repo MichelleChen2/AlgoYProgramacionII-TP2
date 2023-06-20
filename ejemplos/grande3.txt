@@ -1,0 +1,8 @@
+21,Ekans,71,Juliana
+22,Arbok,84,Cecilia
+23,Pikachu,66,Belen
+24,Raichu,5,Analia
+25,Sandshrew,19,Damian
+26,Sandslash,24,Agustin
+27,Nidoran,10,Federico
+30,Clefairy,2,Martina

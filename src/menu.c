@@ -62,6 +62,9 @@ void abreviaciones_cortas_opciones()
 
 menu_t *menu_crear(char **simbolos, char **nombres_opciones, size_t cantidad)
 {
+    if (!simbolos || !nombres_opciones)
+        return NULL; 
+
     menu_t *menu = malloc(1*sizeof(menu_t)); 
 
     if (!menu)
@@ -78,13 +81,55 @@ menu_t *menu_crear(char **simbolos, char **nombres_opciones, size_t cantidad)
         menu->opciones = hash_insertar(menu->opciones, simbolos[i], nombres_opciones[i], anterior);  
     }
     menu->seleccion = calloc(MAX_LONGITUD, sizeof(char)); 
+    menu->salir = calloc(MAX_LONGITUD, sizeof(char)); 
 
-    if (!menu->seleccion)
+    if (!menu->seleccion || !menu->salir)
         return NULL; 
 
     return menu; 
 }
 
+menu_t *menu_opcion_agregar(menu_t *menu, char *simbolo, char *nombre_completo)
+{
+    if (!menu || !simbolo || !nombre_completo)
+        return NULL; 
+    
+    hash_insertar(menu->opciones, simbolo, nombre_completo, NULL); 
+    return menu; 
+}
+
+void menu_seleccion_cargar(menu_t *menu, char *opcion)
+{
+    if (!menu || !opcion)
+        return; 
+    strcpy(menu->seleccion, opcion); 
+}
+
+void menu_salir_cargar(menu_t *menu, char *opcion_salir) 
+{
+    if (!menu || !opcion_salir)
+        return;   
+    strcpy(menu->salir, opcion_salir); 
+}
+
+char *menu_salir(menu_t *menu) 
+{
+    if (!menu || !menu->salir)
+        return NULL; 
+    return menu->salir; 
+}
+
+bool menu_contiene(menu_t *menu, char *simbolo)
+{
+    if (!menu || !simbolo)
+        return false; 
+    
+    return hash_contiene(menu->opciones, simbolo); 
+}
+
+/* Función auxiliar utilizada por "menu_imprimir" en "hash_con_cada_clave"
+ * que aplica la función "opciones_imprimir" para mostrar las opciones cargadas
+ * en el menu */
 bool opciones_imprimir(const char *nombre_opcion, void *simbolo, void *aux) {
     char *s = (char *) simbolo; 
 
@@ -96,12 +141,19 @@ bool opciones_imprimir(const char *nombre_opcion, void *simbolo, void *aux) {
 
 void menu_imprimir(menu_t *menu)
 {
+    if (!menu)
+        return; 
+        
     hash_con_cada_clave(menu->opciones, opciones_imprimir, NULL); 
 }
 
 void menu_destruir(menu_t *menu)
 {
+    if (!menu)
+        return; 
+
     hash_destruir(menu->opciones); 
+    free(menu->salir); 
     free(menu->seleccion); 
     free(menu); 
 }
