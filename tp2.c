@@ -84,10 +84,6 @@ int main()
 	menu_destruir(menu_hospital);
 	menu_destruir(menu_principal);
 	hospitales_destruir(hospital);
-	//Crear menu
-	//Mostrar menu
-	//Interactuar con el usuario
-	//Liberar memoria
 
 	return 0;
 }
