@@ -20,13 +20,13 @@
 #define MOSTRAR_LISTADO_POKEMONES "l"
 #define DESTRUIR_HOSPITAL_ACTIVO "d"
 
-typedef struct menu{
-    hash_t *opciones;  // CLAVE: Símbolo VALOR: Nombre completo de la opción
-    char *seleccion;
-    char *salir;  
-} menu_t; 
+typedef struct menu {
+	hash_t *opciones; // CLAVE: Símbolo VALOR: Nombre completo de la opción
+	char *seleccion;
+	char *salir;
+} menu_t;
 
- /* Muestra la frase de bienenevenida por consola. */
+/* Muestra la frase de bienenevenida por consola. */
 void cartel_bienvenido_imprimir();
 
 /* Muestra el cartel de "OPERACIONES" por consola. */
@@ -74,7 +74,7 @@ void menu_salir_cargar(menu_t *menu, char *opcion_salir);
  * ser la operación de salida. */
 char *menu_salir(menu_t *menu);
 
- /* Recibe un menú y un símbolo del tipo de dato string
+/* Recibe un menú y un símbolo del tipo de dato string
   * y evalúa si el menú contiene esa opción.
   * 
   * Devuelve true si la contiene y false si no o si
@@ -86,6 +86,6 @@ bool menu_contiene(menu_t *menu, char *simbolo);
 void menu_imprimir(menu_t *menu);
 
 /* Destruye el menu liberando la la memoria pedida. */
-void menu_destruir(menu_t *menu); 
+void menu_destruir(menu_t *menu);
 
 #endif /* __MENU_H__ */

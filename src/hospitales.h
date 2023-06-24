@@ -13,19 +13,17 @@
 #include "pokemon_privado.h"
 #include "tp1.h"
 
-
 #define MAX_LONGITUD 50
 
-
 typedef struct hospitales {
-    hash_t *archivos_hospitales; // CLAVE: número archivo VALOR: nombre_archivo
-    hash_t *hospitales;  // CLAVE: numero archivo VALOR: hospital de pokemones
-    size_t cantidad; 
-    lista_t *activos; // lista de número de archivo activo
-    lista_t *nombres_archivos; // lista de nombres de archivos
-} hospitales_t; 
+	hash_t *archivos_hospitales; // CLAVE: número archivo VALOR: nombre_archivo
+	hash_t *hospitales; // CLAVE: numero archivo VALOR: hospital de pokemones
+	size_t cantidad;
+	lista_t *activos; // lista de número de archivo activo
+	lista_t *nombres_archivos; // lista de nombres de archivos
+} hospitales_t;
 
- /* Crea un "hospitales" resevando memoria necesaria.
+/* Crea un "hospitales" resevando memoria necesaria.
   * Devuelve NULL en caso de no poder crearlo. 
   *
   * Si la capacidad es menor que 3, la capacidad sería de 3*/
@@ -33,7 +31,9 @@ hospitales_t *hospitales_crear(size_t capacidad);
 
 /* Recibe un hospitales, el nombre del archivo o el numero de archivo y devuelve true si el archivo 
  * existe y false si el archivo no existe. */
-bool hospitales_verificar_existencia(hospitales_t *hospital, char *nombre_archivo, char *numero_archivo); 
+bool hospitales_verificar_existencia(hospitales_t *hospital,
+				     char *nombre_archivo,
+				     char *numero_archivo);
 
 /* Recibe un "hospitales" y el nombre del archivo a cargar. Y
  * devuelve un "hospitales". 
@@ -50,7 +50,8 @@ bool hospitales_verificar_existencia(hospitales_t *hospital, char *nombre_archiv
  * y el número correspondiete al arhivo a "hospitales". Se 
  * incrementa la cantidad de hospitales en 1.
  * Se devuelve el hospital con el nuevo archivo cargo. */
-hospitales_t *hospitales_cargar_hospital(hospitales_t *hospital, char *nombre_archivo); // Hubo cambios
+hospitales_t *hospitales_cargar_hospital(hospitales_t *hospital,
+					 char *nombre_archivo); // Hubo cambios
 
 /* Reibe un hospitales y un número de archivo.
  *
@@ -74,12 +75,13 @@ bool hospitales_activar(hospitales_t *hospital, char *numero_archivo);
  * 
  * Devuelve un hospital si el archivo está cargado.
  * Devuelve NULL si el hospital no existe o en caso de error. */
-hospital_t *hospitales_hospital_buscar(hospitales_t *hospital, char *numero_archivo);
+hospital_t *hospitales_hospital_buscar(hospitales_t *hospital,
+				       char *numero_archivo);
 
 /* Recibe un hospitales y devuelve la cantidad de de hospital
  * cargada. Devuelve 0 si el hospital no tiene hospital cargado
  * o si hubo algún error. */
-size_t hospitales_cantidad_hospitales(hospitales_t *hospital); 
+size_t hospitales_cantidad_hospitales(hospitales_t *hospital);
 
 /* Recibe un "hospitales" y recorrer cada uno de los pares
  * <numero, nombre_archivo> e imprime cada uno de los pares
@@ -116,6 +118,6 @@ bool hospital_activo_destruir(hospitales_t *hospital, char *numero_hospital);
 
 /* Se destruye "hospitales" liberando la memoria reservada para cada uno 
  * de los componentes. */
-void hospitales_destruir(hospitales_t *hospital); 
+void hospitales_destruir(hospitales_t *hospital);
 
 #endif /* __HOSPITALES_H__ */

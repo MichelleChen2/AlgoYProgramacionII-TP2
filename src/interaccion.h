@@ -46,5 +46,4 @@ bool continuar();
  * variable sección del menu del hospital. */
 void input_usuario(menu_t *menu_principal, menu_t *menu_hospital);
 
-
 #endif /* __INTERACCION_H__ */
