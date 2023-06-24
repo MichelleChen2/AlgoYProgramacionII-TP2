@@ -12,8 +12,8 @@ pokemon_t *pokemon_crear_desde_string(const char *string)
 
 	pokemon_t *nuevo_pkm = malloc(1 * sizeof(pokemon_t));
 
-        if (nuevo_pkm == NULL)
-                return NULL; 
+	if (nuevo_pkm == NULL)
+		return NULL;
 
 	if (sscanf(string, "%zu,%[^,],%zu,%[^\n]\n", &(nuevo_pkm->id),
 		   nuevo_pkm->nombre, &(nuevo_pkm->salud),
@@ -31,9 +31,9 @@ pokemon_t *pokemon_copiar(pokemon_t *poke)
 
 	pokemon_t *poke_copiado = malloc(1 * sizeof(pokemon_t));
 
-        if (poke_copiado == NULL) 
-                return NULL;
-    
+	if (poke_copiado == NULL)
+		return NULL;
+
 	poke_copiado->id = poke->id;
 	poke_copiado->salud = poke->salud;
 	strcpy(poke_copiado->nombre, poke->nombre);
@@ -72,21 +72,21 @@ char *pokemon_entrenador(pokemon_t *pokemon)
 
 size_t pokemon_salud(pokemon_t *pokemon)
 {
-        if (pokemon == NULL)
-                return 0; 
+	if (pokemon == NULL)
+		return 0;
 	return pokemon->salud;
 }
 
 size_t pokemon_id(pokemon_t *pokemon)
 {
-        if (pokemon == NULL)
-                return 0; 
+	if (pokemon == NULL)
+		return 0;
 	return pokemon->id;
 }
 
 void pokemon_destruir(pokemon_t *pkm)
 {
-        if (pkm == NULL)
-                return; 
+	if (pkm == NULL)
+		return;
 	free(pkm);
 }
